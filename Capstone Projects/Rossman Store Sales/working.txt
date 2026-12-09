@@ -1,0 +1,9 @@
+## Cell1 :------------------
+parse_dates=["Date"] reads Date as a real date rather than text, so we can later extract the month and year.
+dtype={"StateHoliday": str} reads this column entirely as text. It contains both 0 and letters, which can otherwise load as mixed types.
+
+## Cell4 : ------------------
+pd.merge(train, store) combines the two tables.
+on="Store" matches rows using the store number, which both files have.
+how="left" keeps every row of train and adds the matching store details.
+df is the combined table we'll use from now on.
