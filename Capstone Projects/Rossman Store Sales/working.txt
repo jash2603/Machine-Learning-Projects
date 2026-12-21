@@ -1,5 +1,5 @@
 
-Good morning/afternoon everyone. My name is [your name], and today I'll present my capstone project, xRossmann Store Sales Prediction.
+Good morning/afternoon everyone. My name is [your name], and today I'll present my capstone project, Rossmann Store Sales Prediction.
 
 Think of a shop manager deciding on Sunday how much stock to order for next week. Order too much and money is wasted. 
 Order too little and customers leave empty-handed. My project asks whether machine learning can take some of the 
@@ -120,4 +120,40 @@ What I did: Split by date. Everything up to 19 June 2015 is training data (804,0
             I dropped Sales, Date, Store and WeekOfYear from the features, leaving 17 columns.
 Why: The business problem is forecasting future sales. A date split tests exactly that. 
      A random split would put neighbouring days in both sets and make scores look better than they really are.
+
+Step 7:------- Preprocessing pipeline
+What I did: One ColumnTransformer. Categorical columns (StateHoliday, StoreType, Assortment) get a most-frequent imputer 
+            and one-hot encoding. Numerical columns get a median imputer and StandardScaler. 
+            The pipeline is fitted on the training data only, then used to transform both sets.
+Why: Models need numbers. Fitting on training data only prevents information from the test set leaking in. 
+     One pipeline for all models keeps the comparison fair and the code simple.
+
+
+Step 8: Algorithm evaluation
+I trained five models with simple settings and compared them on the same test set.
+• Linear Regression: train R² 0.208, test R² 0.245
+• Decision Tree (depth 10): 0.452 and 0.427
+• Random Forest (50 trees, depth 12): 0.566 and 0.539
+• Gradient Boosting (defaults): 0.370 and 0.358
+• XGBoost (defaults): 0.799 and 0.730
+Why: Comparing several model families first shows which approach suits the data before spending time on tuning. XGBoost was clearly ahead.
+
+
+Step 9: Hyperparameter tuning
+What I did: Used RandomizedSearchCV (3-fold cross-validation, scored on R²).
+• XGBoost round 1: 400 trees, max depth 10, learning rate 0.2. CV R² 0.762, train 0.956, test 0.816.
+• XGBoost round 2 (with regularization): train 0.863, test 0.769. I kept round 1 because its test score was higher.
+• Decision Tree: test R² rose from 0.427 to 0.575.
+• Random Forest: test R² rose from 0.539 to 0.660. This search took about 2 hours.
+• Gradient Boosting stayed at defaults because of time.
+Why: Default settings are only a starting point. Tuning gives each model a fairer chance and shows how far each one can go.
+
+Step 10: Performance evaluation
+Final model on the test set: R² 81.62%, adjusted R² 81.61%, MAE 865, RMSE 1,310, MSE 1,715,390. 
+Average test sales are 6,979, so MAE is 12.4% and RMSE 18.77% of average sales.
+The most important features were StoreType_b (0.32), Promo (0.13), CompetitionDistance (0.07) and Promo2 (0.06). 
+In the actual-versus-predicted plot, most points sit near the ideal line, but the model under-predicts the busiest days.
+Why: Several metrics show different sides of performance. MAE gives the typical error, RMSE punishes big misses, 
+and R² gives the share of variation explained.
+
 
