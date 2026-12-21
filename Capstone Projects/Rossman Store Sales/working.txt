@@ -1,9 +1,123 @@
-## Cell1 :------------------
-parse_dates=["Date"] reads Date as a real date rather than text, so we can later extract the month and year.
-dtype={"StateHoliday": str} reads this column entirely as text. It contains both 0 and letters, which can otherwise load as mixed types.
 
-## Cell4 : ------------------
-pd.merge(train, store) combines the two tables.
-on="Store" matches rows using the store number, which both files have.
-how="left" keeps every row of train and adds the matching store details.
-df is the combined table we'll use from now on.
+Good morning/afternoon everyone. My name is [your name], and today I'll present my capstone project, xRossmann Store Sales Prediction.
+
+Think of a shop manager deciding on Sunday how much stock to order for next week. Order too much and money is wasted. 
+Order too little and customers leave empty-handed. My project asks whether machine learning can take some of the 
+guesswork out of that decision.
+
+In the next few minutes, I'll take you through the problem, how I prepared the data, what I found, 
+and how well the final model performs. Let's begin.
+
+Problem statement :--------------------------------------------------------------
+
+Rossmann is a European drugstore chain with over 1,100 stores. 
+Store managers need to forecast daily sales several weeks ahead to plan stock and staffing,
+and sales vary with promotions, holidays, store characteristics, competition and season. 
+Poor forecasts lead to overstocking and idle staff, or to empty shelves and lost sales.
+
+Solution:----
+I built a regression model that predicts daily sales for Rossmann drugstores from promotion, holiday, store and date information,
+so managers can plan stock and staffing. The data covers 1,115 stores and about one million daily records from 2013 to mid-2015.
+After cleaning, feature engineering and a time-based split, I compared Linear Regression, Decision Tree, Random Forest, Gradient Boosting and XGBoost. 
+Tuned XGBoost performed best, with an R² of 0.816 on the last six weeks of data and a mean absolute error of about 865, which is roughly 12% of average daily sales.
+
+Dataset description-----------------------------------------------
+
+Source: Kaggle: Rossmann Store Sales
+
+Size and period: 1,017,209 daily records for 1,115 stores, from 1 January 2013 to 31 July 2015. 
+The two files were merged on Store, giving 18 columns. After removing closed days and zero-sales days, 844,338 rows remained.
+
+train.csv (one row per store per day) :
+
+Column	        Description
+Store	        Unique store ID (1 to 1115)
+DayOfWeek	    Day of the week (1 = Monday, 7 = Sunday)
+Date	        Date of the record
+Sales	        Target: sales for the day
+Customers	    Number of customers that day
+Open	        Whether the store was open (1) or closed (0)
+Promo	        Whether a promotion was running that day
+StateHoliday	State holiday: a (public), b (Easter), c (Christmas) or 0 (none)
+SchoolHoliday	Whether the store was affected by school closures
+
+store.csv (one row per store) : 
+
+Column	              Description
+StoreType	          Store model, one of four types (a, b, c, d)
+Assortment	          Product range level: a (basic), b (extra) or c (extended)
+CompetitionDistance	  Distance in metres to the nearest competitor
+CompetitionOpenSinceMonth, CompetitionOpenSinceYear	When that competitor opened
+Promo2	              Whether the store takes part in a continuing promotion programme
+Promo2SinceWeek, Promo2SinceYear	When the store joined that programme
+PromoInterval	      Months in which the programme restarts
+
+
+Notes on the data:
+Customers was not used as a feature, because it isn't known before the day ends.
+Store is only an ID, so it was left out of the model features.
+The data is historical (2013 to 2015), so it serves as a proof of concept and would need retraining on recent data before real use.
+
+
+Project Workflow :-----------------------------------------
+1. Problem Definition
+2. Data gathering
+3. Data understanding
+4. Data cleaning
+5. Feature engineering
+6. EDA
+7. Separate X and Y feature & train-test split
+8. Preprocessing
+9. Algorithm Evaluation
+10. Hyperparamter tuning
+11. Performance Evaluation
+12. Model saving and Conclusion
+
+Step 1:------- Data gathering
+What I did: Loaded train.csv (one row per store per day) and store.csv (one row per store) and merged them on Store with a left join. 
+            Result: 1,017,209 rows and 18 columns.
+Why: Sales depend on day-level factors (promotion, holiday, weekday) and store-level factors (type, assortment, competition). 
+     A left join keeps every sales record and attaches the store details to it.
+
+Step 2:------- Data understanding
+What I did: Checked data types, missing values, duplicates, summary statistics, the date range and category counts.
+Why: Cleaning decisions should come from evidence, not assumptions.
+Findings: No duplicates. Dates run from 1 January 2013 to 31 July 2015. 
+          Missing values were in CompetitionDistance (2,642), the competition opening month and year (323,348) and the Promo2 details (508,031). 
+          There were 172,817 closed days (17%) and 54 open days with zero sales.
+
+Step 3:------- Data cleaning
+What I did:
+            • Removed closed days and zero-sales days, leaving 844,338 rows, and dropped the Open column.
+            • Checked that the missing Promo2 details occur only where Promo2 = 0, then filled them as 0 or “None”.
+            • Filled the missing CompetitionDistance values with the median.
+Why: A closed store has no sales to predict, and open days with zero sales look like recording problems. 
+     Verifying the Promo2 gaps first showed they mean “not enrolled”, not errors. The median resists extreme distances.          
+
+Step 4:------- Feature engineering
+What I did:
+            • Extracted Year, Month, Day and WeekOfYear from the date.
+            • Built CompetitionOpenMonths (months since the competitor opened, unknown set to 0, capped at 120) and a CompetitionKnown flag.
+            • Built IsPromo2Active: the store is enrolled, has already joined, and the current month is in its promotion cycle.
+            • Dropped Customers and the raw columns these features replaced.
+Why: Models can’t use a raw date or opening dates directly, so I converted them into patterns (season, weekday) and durations. 
+     Some stores had a placeholder opening year around 1900, which gave about 115 years, so I capped the value. 
+     Customers is only known after the day ends, so keeping it would be data leakage.
+
+Step 5:------- Exploratory data analysis
+Key findings:
+                • Sales are right-skewed, with a long tail of very busy days.
+                • Promotion days average about 8,200 against about 5,900 without, roughly 40% higher.
+                • December has a sharp peak (about 8,600). Saturday is the weakest day, while Monday and Sunday are the highest. 
+                  Only 3,593 records fall on Sundays, so that average rests on few stores.
+                • Store type b averages about 10,200 against about 6,800 to 6,900 for the others, but it is a rare type.
+                • Competition distance and school holidays have only a small effect.
+                • Linear correlations are weak (Promo 0.37, DayOfWeek -0.18). Month and WeekOfYear are 96% correlated.
+Why: EDA shows which features matter, what the target looks like and which model family to expect to work. The weak linear correlations suggested non-linear models.
+
+Step 6:------- Train and test split
+What I did: Split by date. Everything up to 19 June 2015 is training data (804,056 rows) and the last 42 days are test data (40,282 rows). 
+            I dropped Sales, Date, Store and WeekOfYear from the features, leaving 17 columns.
+Why: The business problem is forecasting future sales. A date split tests exactly that. 
+     A random split would put neighbouring days in both sets and make scores look better than they really are.
+
