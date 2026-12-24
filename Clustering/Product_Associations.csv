@@ -1,0 +1,45 @@
+Product_Associations,Support,Confidence,Lift
+"['escalope', 'mushroom cream sauce']",0.006,0.301,3.79
+"['pasta', 'escalope']",0.006,0.373,4.7
+"['ground beef', 'herb & pepper']",0.016,0.323,3.29
+"['ground beef', 'tomato sauce']",0.005,0.377,3.84
+"['whole wheat pasta', 'olive oil']",0.008,0.271,4.12
+"['pasta', 'shrimp']",0.005,0.322,4.51
+"['shrimp', 'chocolate', 'frozen vegetables']",0.005,0.233,3.25
+"['cooking oil', 'ground beef', 'spaghetti']",0.005,0.571,3.28
+"['nan', 'escalope', 'mushroom cream sauce']",0.006,0.301,3.79
+"['nan', 'escalope', 'pasta']",0.006,0.373,4.7
+"['ground beef', 'frozen vegetables', 'spaghetti']",0.009,0.311,3.17
+"['olive oil', 'milk', 'frozen vegetables']",0.005,0.203,3.09
+"['mineral water', 'shrimp', 'frozen vegetables']",0.007,0.305,3.2
+"['olive oil', 'frozen vegetables', 'spaghetti']",0.006,0.206,3.12
+"['shrimp', 'frozen vegetables', 'spaghetti']",0.006,0.215,3.01
+"['tomatoes', 'frozen vegetables', 'spaghetti']",0.007,0.239,3.5
+"['ground beef', 'grated cheese', 'spaghetti']",0.005,0.323,3.28
+"['mineral water', 'ground beef', 'herb & pepper']",0.007,0.391,3.98
+"['nan', 'ground beef', 'herb & pepper']",0.016,0.323,3.29
+"['spaghetti', 'ground beef', 'herb & pepper']",0.006,0.393,4.0
+"['olive oil', 'ground beef', 'milk']",0.005,0.224,3.4
+"['nan', 'ground beef', 'tomato sauce']",0.005,0.377,3.84
+"['shrimp', 'ground beef', 'spaghetti']",0.006,0.523,3.01
+"['olive oil', 'milk', 'spaghetti']",0.007,0.203,3.08
+"['mineral water', 'olive oil', 'soup']",0.005,0.225,3.42
+"['nan', 'whole wheat pasta', 'olive oil']",0.008,0.271,4.13
+"['nan', 'shrimp', 'pasta']",0.005,0.322,4.52
+"['olive oil', 'spaghetti', 'pancakes']",0.005,0.201,3.05
+"['nan', 'shrimp', 'chocolate', 'frozen vegetables']",0.005,0.233,3.26
+"['cooking oil', 'nan', 'ground beef', 'spaghetti']",0.005,0.571,3.28
+"['nan', 'ground beef', 'frozen vegetables', 'spaghetti']",0.009,0.311,3.17
+"['olive oil', 'nan', 'milk', 'frozen vegetables']",0.005,0.203,3.09
+"['mineral water', 'shrimp', 'frozen vegetables', 'nan']",0.007,0.305,3.2
+"['nan', 'olive oil', 'frozen vegetables', 'spaghetti']",0.006,0.206,3.13
+"['nan', 'shrimp', 'frozen vegetables', 'spaghetti']",0.006,0.215,3.02
+"['nan', 'tomatoes', 'frozen vegetables', 'spaghetti']",0.007,0.239,3.5
+"['nan', 'ground beef', 'grated cheese', 'spaghetti']",0.005,0.323,3.28
+"['nan', 'mineral water', 'ground beef', 'herb & pepper']",0.007,0.391,3.98
+"['nan', 'ground beef', 'spaghetti', 'herb & pepper']",0.006,0.393,4.0
+"['olive oil', 'nan', 'ground beef', 'milk']",0.005,0.224,3.41
+"['nan', 'ground beef', 'shrimp', 'spaghetti']",0.006,0.523,3.01
+"['olive oil', 'nan', 'milk', 'spaghetti']",0.007,0.203,3.09
+"['mineral water', 'olive oil', 'soup', 'nan']",0.005,0.225,3.43
+"['nan', 'olive oil', 'spaghetti', 'pancakes']",0.005,0.201,3.06
