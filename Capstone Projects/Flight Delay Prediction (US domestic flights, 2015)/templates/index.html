@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flight Delay Prediction</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <main class="container">
+        <h1>Flight Delay Prediction</h1>
+        <p class="subtitle">Predict, 60 minutes before departure, whether a US domestic flight will arrive 15 or more minutes late.</p>
+
+        <form action="/predict" method="post">
+            <h2>Flight Details</h2>
+            <div class="form-grid">
+                <div class="field">
+                    <label for="Airline">Airline</label>
+                    <select id="Airline" name="Airline" required>
+                        {% for a in ['AA','AS','B6','DL','EV','F9','HA','MQ','NK','OO','UA','US','VX','WN'] %}
+                        <option value="{{ a }}">{{ a }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="Flight_Date">Flight Date</label>
+                    <input id="Flight_Date" type="date" name="Flight_Date" required>
+                </div>
+                <div class="field">
+                    <label for="Origin">Origin Airport</label>
+                    <input id="Origin" type="text" name="Origin" list="airport_list" maxlength="3" placeholder="e.g. ATL" required>
+                </div>
+                <div class="field">
+                    <label for="Destination">Destination Airport</label>
+                    <input id="Destination" type="text" name="Destination" list="airport_list" maxlength="3" placeholder="e.g. LGA" required>
+                </div>
+                <div class="field">
+                    <label for="Dep_Time">Scheduled Departure Time</label>
+                    <input id="Dep_Time" type="time" name="Dep_Time" required>
+                </div>
+                <div class="field">
+                    <label for="Arr_Time">Scheduled Arrival Time (local)</label>
+                    <input id="Arr_Time" type="time" name="Arr_Time" required>
+                </div>
+                <div class="field">
+                    <label for="Distance">Distance (miles)</label>
+                    <input id="Distance" type="number" name="Distance" min="1" step="any" placeholder="Enter distance" required>
+                </div>
+                <div class="field">
+                    <label for="Cutoff">Alert Cutoff</label>
+                    <select id="Cutoff" name="Cutoff">
+                        <option value="0.3">0.3 (catch more delays)</option>
+                        <option value="0.4">0.4</option>
+                        <option value="0.5" selected>0.5 (default)</option>
+                        <option value="0.6">0.6</option>
+                        <option value="0.7">0.7 (fewer, more reliable alerts)</option>
+                    </select>
+                </div>
+            </div>
+            <datalist id="airport_list">
+                {% for code in airports %}<option value="{{ code }}">{% endfor %}
+            </datalist>
+
+            <h2>Aircraft's Previous Flight (status 60 minutes before departure)</h2>
+            <div class="form-grid">
+                <div class="field full">
+                    <label for="Prev_Status">Previous Flight Status</label>
+                    <select id="Prev_Status" name="Prev_Status" required>
+                        <option value="landed">Has already landed</option>
+                        <option value="air">Has taken off and is still in the air</option>
+                        <option value="late">Was due to leave but has not departed yet</option>
+                        <option value="notdue">Is not yet due to leave</option>
+                        <option value="none">No usable previous flight (first flight of the day, or it ended at another airport)</option>
+                    </select>
+                </div>
+                <div class="field" id="turnaround_box">
+                    <label for="Turnaround">Scheduled Turnaround (minutes)</label>
+                    <input id="Turnaround" type="number" name="Turnaround" min="0" step="any" value="55">
+                    <span class="hint">Previous flight's scheduled landing to this flight's scheduled departure</span>
+                </div>
+                <div class="field" id="arr_delay_box">
+                    <label for="Prev_Arr_Delay">Previous Flight Arrival Delay (minutes)</label>
+                    <input id="Prev_Arr_Delay" type="number" name="Prev_Arr_Delay" step="any" value="0">
+                    <span class="hint">Negative if it arrived early</span>
+                </div>
+                <div class="field" id="dep_delay_box">
+                    <label for="Prev_Dep_Delay">Previous Flight Departure Delay (minutes)</label>
+                    <input id="Prev_Dep_Delay" type="number" name="Prev_Dep_Delay" step="any" value="0">
+                </div>
+            </div>
+
+            <button type="submit">Predict Flight Delay</button>
+        </form>
+
+        {% if prediction_text %}
+            <div class="result {{ result_class }}">
+                {{ prediction_text }}
+                <div class="prob-text">{{ probability_text }}</div>
+                <progress max="100" value="{{ prob_pct }}"></progress>
+            </div>
+        {% endif %}
+
+        {% if error_text %}
+            <div class="result error">{{ error_text }}</div>
+        {% endif %}
+    </main>
+
+    <script>
+        // Show only the fields that are needed for the selected previous-flight status
+        const status = document.getElementById("Prev_Status");
+        function setVisible(id, visible) {
+            document.getElementById(id).style.display = visible ? "flex" : "none";
+        }
+        function updateFields() {
+            const v = status.value;
+            setVisible("turnaround_box", v !== "none");
+            setVisible("arr_delay_box", v === "landed");
+            setVisible("dep_delay_box", v === "landed" || v === "air");
+        }
+        status.addEventListener("change", updateFields);
+        updateFields();
+    </script>
+</body>
+</html>
